@@ -15,11 +15,17 @@ A fully code-generated motion-graphics video: every frame is drawn on a canvas b
 
 Every number and hash shown comes from the live testnet runs in `deployments/latency-runs.json` and `docs/SUBMISSION.md`.
 
+## Narration
+
+The voice-over is spoken by **Microsoft Ravi**, the built-in Windows English (India) male voice. Each line is timed to its scene in [`narration.json`](narration.json). [`voice.ps1`](voice.ps1) synthesises each line and speeds it up only as much as it needs to fit its scene. [`voice-mix.js`](voice-mix.js) lays the voice over the music and lowers the music automatically while he speaks.
+
 ## Build
 
 ```powershell
 cd video
 npm install
+powershell -ExecutionPolicy Bypass -File voice.ps1   # voice/NN.wav (Indian English male narration)
+node build-voice.mjs                                 # packs the clips into voice-data.js
 node render.mjs            # -> out/parity-demo.mp4 (1920x1080, 30 fps, H.264 + AAC)
 node render.mjs 40 86 loop.mp4   # render only a time range
 node snap.mjs 12 60 95     # still frames -> out/snap-<t>.jpg

@@ -22,6 +22,7 @@ window.encodeVideo = async function ({ fps = 30, from = 0, to = PARITY.DUR, bitr
   // audio first (cheap)
   const dur = to - from;
   const [L0, R0] = PARITY_AUDIO.synth(SR, PARITY.DUR, CUES);
+  await window.mixVoice(L0, R0, SR);
   const s0 = Math.floor(from * SR), sN = Math.floor(dur * SR);
   const L = L0.subarray(s0, s0 + sN), R = R0.subarray(s0, s0 + sN);
   const FR = 1024;

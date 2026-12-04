@@ -1,0 +1,82 @@
+[
+  {
+    "start": 0.9,
+    "end": 6.4,
+    "text": "Every second a price gap stays open, someone else captures the value."
+  },
+  {
+    "start": 6.9,
+    "end": 14.3,
+    "text": "Same asset. Two chains. Two prices. One swap just opened a ten percent gap."
+  },
+  {
+    "start": 14.6,
+    "end": 25,
+    "text": "Today, these gaps are closed by off-chain bots. They poll both chains, keep hot private keys on a server, and price each leg from a different snapshot."
+  },
+  {
+    "start": 25.8,
+    "end": 29.8,
+    "text": "What if the chain could fix itself?"
+  },
+  {
+    "start": 32.4,
+    "end": 39.6,
+    "text": "Meet Parity. Cross-chain price parity, enforced by Reactive contracts."
+  },
+  {
+    "start": 41.2,
+    "end": 48.6,
+    "text": "A swap on Base moves its price, and the pool emits a Price Update event."
+  },
+  {
+    "start": 49,
+    "end": 56.4,
+    "text": "Our reactive contract on Lasna detects the gap, and sizes both legs from one coherent view of both pools."
+  },
+  {
+    "start": 56.8,
+    "end": 66.1,
+    "text": "It fires two cross-chain callbacks. Each executor verifies the callback proxy, and the reactive sender, before it acts."
+  },
+  {
+    "start": 66.4,
+    "end": 75.2,
+    "text": "The executors resize against live reserves, and trade both pools to the mid price. The spread collapses."
+  },
+  {
+    "start": 75.5,
+    "end": 80.6,
+    "text": "Both acknowledgements flow back to Lasna, and the loop closes on-chain."
+  },
+  {
+    "start": 81,
+    "end": 86,
+    "text": "No bot. No hot key. Every hop is timestamped."
+  },
+  {
+    "start": 86.6,
+    "end": 102.8,
+    "text": "This is not a simulation. Here is a real loop on public testnets. The origin swap on Base. The reaction on Lasna. Two callbacks, on Base and Unichain. And the loop, closed. Five transactions, all successful."
+  },
+  {
+    "start": 103.6,
+    "end": 120.6,
+    "text": "Measured, not claimed. One second median, from swap to corrective trade. Two seconds for the full Lasna round trip. Seven of seven loops closed, none expired, none skipped. And the spread fell from a thousand basis points, to one and a half."
+  },
+  {
+    "start": 121.5,
+    "end": 142.3,
+    "text": "And it is engineered to fail safe. Dual-factor callback authentication. A hardened react function. One epoch in flight. Live resizing. Skip, never revert. Cooldowns, timeouts, and per-leg caps. Every callback ends in exactly one acknowledgement, so the loop always terminates."
+  },
+  {
+    "start": 142.5,
+    "end": 156.6,
+    "text": "Twenty nine Foundry tests, including fuzzing, all pass. There is a one-command local rehearsal, a one-command testnet autopilot, and a live latency dashboard."
+  },
+  {
+    "start": 158.6,
+    "end": 168,
+    "text": "Parity. No bot. No hot key. Every second, measured. Built on Reactive Network."
+  }
+]

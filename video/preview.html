@@ -14,6 +14,8 @@
 </div>
 <script src="scenes.js"></script>
 <script src="audio.js"></script>
+<script src="voice-data.js"></script>
+<script src="voice-mix.js"></script>
 <script>
   const c = document.getElementById('c'), ctx = c.getContext('2d');
   const seek = document.getElementById('seek'), play = document.getElementById('play'), time = document.getElementById('time');
@@ -24,6 +26,7 @@
     if (buffer) return; ac = new AudioContext({ sampleRate: 48000 });
     play.textContent = '… synthesising audio'; await new Promise(r => setTimeout(r, 30));
     const [L, R] = PARITY_AUDIO.synth(48000, PARITY.DUR, PARITY.CUES);
+    await window.mixVoice(L, R, 48000);
     buffer = ac.createBuffer(2, L.length, 48000); buffer.copyToChannel(L, 0); buffer.copyToChannel(R, 1);
   }
   async function start() { await ensureAudio(); src = ac.createBufferSource(); src.buffer = buffer; src.connect(ac.destination); src.start(0, t); startWall = ac.currentTime; startT = t; playing = true; play.textContent = '❚❚ Pause'; }
