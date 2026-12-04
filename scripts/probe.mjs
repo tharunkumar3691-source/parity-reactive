@@ -37,6 +37,14 @@ const rc = dep.reactive.reactive;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const now = () => Date.now();
+// Public RPCs are load-balanced: a receipt can come from a node that has the block while the next request
+// lands on one that doesn't yet ("Block at number N could not be found"). Retry briefly instead of failing.
+async function getBlock(client, blockNumber) {
+  for (let i = 0; ; i++) {
+    try { return await client.getBlock({ blockNumber }); }
+    catch (e) { if (i >= 20) throw e; await sleep(250 * Math.min(i + 1, 4)); }
+  }
+}
 
 async function prepare() {
   const w = wallet(venue.chain, venue.rpc);
@@ -77,7 +85,7 @@ async function main() {
   const hash = await w.writeContract({ address: pool, abi: poolAbi, functionName: "swap", args: [sellEth, amount, 0n, me] });
   const receipt = await venue.client.waitForTransactionReceipt({ hash, pollingInterval: 100 });
   const tOrigin = now();
-  const originBlock = await venue.client.getBlock({ blockNumber: receipt.blockNumber });
+  const originBlock = await getBlock(venue.client, receipt.blockNumber);
   const priceUpdate = parseEventLogs({ abi: poolAbi, logs: receipt.logs, eventName: "PriceUpdate" })[0];
   const originTs = Number(originBlock.timestamp);
   console.log(`  origin tx ${hash} in block ${receipt.blockNumber} (seq ${priceUpdate?.args.seq}), ${tOrigin - tSend} ms to receipt`);
@@ -86,7 +94,7 @@ async function main() {
   const m = {}; // milestones
   const mark = async (key, client, log, extra = {}) => {
     if (m[key]) return;
-    const blk = await client.getBlock({ blockNumber: log.blockNumber });
+    const blk = await getBlock(client, log.blockNumber);
     m[key] = { wallMs: now() - tOrigin, blockTs: Number(blk.timestamp), block: Number(log.blockNumber), tx: log.transactionHash, ...extra };
     const t = Number(blk.timestamp) - originTs;
     console.log(`  ✓ ${key.padEnd(22)} +${String(t).padStart(3)}s chain  +${String(m[key].wallMs).padStart(6)}ms seen  ${log.transactionHash}`);

@@ -67,7 +67,13 @@ a { color: inherit; text-decoration-color: var(--muted); }
 .top-right { display: flex; gap: 8px; align-items: center; }
 .ghost { background: none; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 15px; }
 .pill { border: 1px solid var(--border); background: var(--surface-1); border-radius: 999px; padding: 4px 12px; font-size: 13px; white-space: nowrap; display: flex; gap: 6px; align-items: center; }
-.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+/* long status text (e.g. an RPC error) truncates instead of squeezing the title */
+.top > div:first-child { min-width: 0; flex: 1 1 0; }
+.top-right { min-width: 0; flex: 0 1 auto; max-width: 55%; }
+.pill { min-width: 0; overflow: hidden; }
+.pill .status { min-width: 0; overflow: hidden; }
+.pill .status > :last-child, .pill .status { text-overflow: ellipsis; white-space: nowrap; }
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }

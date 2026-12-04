@@ -2,11 +2,6 @@
 const $ = (id) => document.getElementById(id);
 const tip = $("tooltip");
 const SERIES = { A: "var(--series-1)", B: "var(--series-2)" };
-const STAGES = [
-  { key: "react", label: "Origin → Lasna react", color: "var(--stage-1)" },
-  { key: "callback", label: "→ callbacks executed", color: "var(--stage-2)" },
-  { key: "close", label: "→ loop closed on Lasna", color: "var(--stage-3)" },
-];
 const STATUS = {
   good: { color: "var(--good)", icon: "✓" },
   warning: { color: "var(--warning)", icon: "!" },
@@ -62,13 +57,6 @@ function buildLoops(state) {
   }
   return [...loops.values()]
     .filter((L) => L.gap)
-    .map((L) => {
-      const legTs = Object.values(L.legs).map((l) => l.ts);
-      const react = L.gap.ts - L.trigTs;
-      const callback = legTs.length ? Math.max(...legTs) - L.trigTs : null;
-      const close = L.closed ? L.closed.ts - L.trigTs : null;
-      return { ...L, react, callback, close };
-    })
     .sort((a, b) => b.epoch - a.epoch);
 }
 
@@ -79,16 +67,17 @@ function renderTiles(state, loops) {
   const A = state.live.venues.A, B = state.live.venues.B;
   const pa = wad(A.price), pb = wad(B.price);
   const gapBps = Math.round((Math.abs(pa - pb) / Math.min(pa, pb)) * 10000);
-  const closed = loops.filter((l) => l.close != null);
-  const medCb = median(loops.map((l) => l.callback));
-  const medClose = median(closed.map((l) => l.close));
-  const medWall = median(state.runs.map((r) => r.wallMs?.toLastCallback));
+  // Each latency tile uses ONE chain's clock: block clocks of different chains are not synchronised.
+  const keyOf = { [A.chainId]: "A", [B.chainId]: "B" };
+  const medSame = median(loops.map((l) => { const leg = l.legs[keyOf[l.trigChain]]; return leg?.event === "Rebalanced" ? leg.ts - l.trigTs : null; }));
+  const medRound = median(loops.map((l) => (l.closed ? l.closed.ts - l.gap.ts : null)));
+  const medWall = median(state.runs.map((r) => r.wallMs?.toLoopClosed));
   const tiles = [
     { label: "Price gap now", value: `${gapBps}<small>bps</small>`, note: `between ${A.label} and ${B.label}` },
     { label: "Loops closed", value: `${state.live.reactive.closed}`, note: `${state.live.reactive.expired} expired · epoch ${state.live.reactive.epoch}` },
-    { label: "Origin → both callbacks (median)", value: medCb == null ? "–" : `${medCb}<small>s</small>`, note: "chain time, block timestamps" },
-    { label: "Full loop closed (median)", value: medClose == null ? "–" : `${medClose}<small>s</small>`, note: "origin swap → Lasna sees both acks" },
-    { label: "Probe: origin → callbacks", value: medWall == null ? "–" : `${money(medWall / 1000, 1)}<small>s</small>`, note: `wall clock, median of ${state.runs.length} run(s)` },
+    { label: "Swap → callback trade (median)", value: medSame == null ? "–" : `${medSame}<small>s</small>`, note: "same chain's block timestamps: origin swap → Lasna → callback executed" },
+    { label: "Lasna round trip (median)", value: medRound == null ? "–" : `${medRound}<small>s</small>`, note: "Lasna's clock: gap detected → both chains traded → both acks back" },
+    { label: "Probe sees loop closed", value: medWall == null ? "–" : `${money(medWall / 1000, 1)}<small>s</small>`, note: `wall clock over public RPC (upper bound), median of ${state.runs.length} run(s)` },
   ];
   $("tiles").innerHTML = tiles
     .map((t) => `<div class="tile"><div class="label">${t.label}</div><div class="value">${t.value}</div><div class="note">${esc(t.note)}</div></div>`)
@@ -214,34 +203,39 @@ function renderPriceChart(state, loops) {
 // loop timeline
 // ---------------------------------------------------------------------------------------------------------------
 function renderLoops(state, loops) {
-  $("stage-legend").innerHTML = STAGES.map((s) => `<span><span class="swatch block" style="background:${s.color}"></span>${s.label}</span>`).join("");
+  $("stage-legend").innerHTML = "";
   if (!loops.length) {
     $("loops").innerHTML = `<div class="empty">No rebalances yet. Open a gap with <code>npm run probe</code>.</div>`;
     return;
   }
-  const maxT = Math.max(1, ...loops.map((l) => l.close ?? l.callback ?? l.react ?? 0));
+  const keyOf = { [state.live.venues.A.chainId]: "A", [state.live.venues.B.chainId]: "B" };
   const chainName = (id) => Object.values(state.live.venues).find((v) => v.chainId === id)?.label ?? id;
+  const sameChain = (L) => { const leg = L.legs[keyOf[L.trigChain]]; return leg?.event === "Rebalanced" ? leg.ts - L.trigTs : null; };
+  const round = (L) => (L.closed ? L.closed.ts - L.gap.ts : null);
+  const maxT = Math.max(1, ...loops.map((L) => round(L) ?? 0));
   const legCell = (k, L) => {
     const ev = L.legs[k];
     if (!ev) return `<td>${L.closed || L.expired ? "–" : status("idle", "pending")}</td>`;
     const v = state.live.venues[k];
-    const label = ev.event === "Rebalanced" ? `+${ev.ts - L.trigTs}s` : `skipped (${["", "duplicate", "inventory", "slippage", "already at target"][Number(ev.args.reason)] ?? ev.args.reason})`;
+    const label = ev.event === "Rebalanced" ? "executed" : `skipped (${["", "duplicate", "inventory", "slippage", "already at target"][Number(ev.args.reason)] ?? ev.args.reason})`;
     return `<td><a href="${v.explorer}/tx/${ev.tx}" target="_blank" rel="noopener">${status(ev.event === "Rebalanced" ? "good" : "warning", label)}</a></td>`;
   };
   $("loops").innerHTML = `<div class="table-scroll"><table>
-    <thead><tr><th class="num">Epoch</th><th>Trigger</th><th class="num">Gap</th><th class="num">React</th><th>Base leg</th><th>Unichain leg</th><th class="num">Closed</th><th style="width:30%">Timeline (0 → ${maxT}s)</th></tr></thead>
+    <thead><tr><th class="num">Epoch</th><th>Trigger</th><th class="num">Gap</th><th class="num">Swap → callback</th><th>Base leg</th><th>Unichain leg</th><th class="num">Lasna round trip</th><th style="width:26%">Round trip (0 → ${maxT}s)</th></tr></thead>
     <tbody>${loops.slice(0, 30).map((L) => {
-      const segs = [L.react, L.callback != null ? L.callback - L.react : null, L.close != null && L.callback != null ? L.close - L.callback : null];
-      const bar = segs.map((s, i) => (s == null ? "" : `<i style="flex:0 0 ${Math.max(0.6, (Math.max(s, 0) / maxT) * 100)}%;background:${STAGES[i].color}" title="${STAGES[i].label}: ${s}s"></i>`)).join("");
-      const closedCell = L.closed ? `<a href="${state.lasnaExplorer}/tx/${L.closed.tx}" target="_blank" rel="noopener">+${L.close}s</a>`
+      const sc = sameChain(L), rt = round(L);
+      const trigV = state.live.venues[keyOf[L.trigChain]];
+      const scCell = sc == null ? "–" : `<a href="${trigV.explorer}/tx/${L.legs[keyOf[L.trigChain]].tx}" target="_blank" rel="noopener">${sc}s</a>`;
+      const rtCell = L.closed ? `<a href="${state.lasnaExplorer}/tx/${L.closed.tx}" target="_blank" rel="noopener">${rt}s</a>`
         : L.expired ? status("critical", "expired") : status("warning", "in flight");
+      const bar = rt == null ? "" : `<i style="flex:0 0 ${Math.max(2, (Math.max(rt, 0) / maxT) * 100)}%;background:var(--stage-2)" title="Lasna round trip: ${rt}s"></i>`;
       return `<tr>
-        <td class="num">${L.epoch}</td>
+        <td class="num"><a href="${state.lasnaExplorer}/tx/${L.gap.tx}" target="_blank" rel="noopener" title="GapDetected on Lasna">${L.epoch}</a></td>
         <td>${esc(chainName(L.trigChain))}</td>
         <td class="num">${L.gap.args.gapBps} bps</td>
-        <td class="num"><a href="${state.lasnaExplorer}/tx/${L.gap.tx}" target="_blank" rel="noopener">+${L.react}s</a></td>
+        <td class="num">${scCell}</td>
         ${legCell("A", L)}${legCell("B", L)}
-        <td class="num">${closedCell}</td>
+        <td class="num">${rtCell}</td>
         <td><div class="bar">${bar}</div></td></tr>`;
     }).join("")}</tbody></table></div>`;
 }
@@ -254,10 +248,14 @@ function renderRuns(state) {
   }
   const ms = (v) => (v == null ? "–" : `${money(v / 1000, 2)}s`);
   $("runs").innerHTML = `<div class="table-scroll"><table><thead><tr><th>When</th><th>Shock</th><th class="num">Epoch</th>
-    <th class="num">Seen react</th><th class="num">Seen callbacks</th><th class="num">Seen close</th><th class="num">Chain-time close</th></tr></thead><tbody>
-    ${runs.map((r) => `<tr><td>${new Date(r.at).toLocaleString()}</td><td>${esc(r.shock.amount)} ${esc(r.shock.sell)} on ${esc(r.venue)}</td>
-      <td class="num">${r.epoch ?? "–"}</td><td class="num">${ms(r.wallMs.toReact)}</td><td class="num">${ms(r.wallMs.toLastCallback)}</td>
-      <td class="num">${ms(r.wallMs.toLoopClosed)}</td><td class="num">${r.chainSeconds.toLoopClosed == null ? "–" : `${r.chainSeconds.toLoopClosed}s`}</td></tr>`).join("")}
+    <th class="num">Seen react</th><th class="num">Seen callbacks</th><th class="num">Seen close</th></tr></thead><tbody>
+    ${runs.map((r) => {
+      // LoopClosed requires both acks, so a callback "seen" after the close is RPC lag: cap it at the close.
+      const cb = r.wallMs.toLastCallback == null ? null : r.wallMs.toLoopClosed == null ? r.wallMs.toLastCallback : Math.min(r.wallMs.toLastCallback, r.wallMs.toLoopClosed);
+      return `<tr><td>${new Date(r.at).toLocaleString()}</td><td>${esc(r.shock.amount)} ${esc(r.shock.sell)} on ${esc(r.venue)}</td>
+      <td class="num">${r.epoch ?? "–"}</td><td class="num">${ms(r.wallMs.toReact)}</td><td class="num">${ms(cb)}</td>
+      <td class="num">${ms(r.wallMs.toLoopClosed)}</td></tr>`;
+    }).join("")}
     </tbody></table></div>`;
 }
 
@@ -317,6 +315,7 @@ async function tick() {
       · balance ${money(wad(state.live.reactive.balance), 4)} lREACT · updated ${new Date().toLocaleTimeString()}`;
   } catch (e) {
     $("status").innerHTML = status("critical", `Can't load state: ${e.message}`);
+    $("status").title = e.message;
   }
 }
 tick();

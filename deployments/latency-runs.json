@@ -1,0 +1,350 @@
+[
+  {
+    "at": "2026-12-04T17:20:00.172Z",
+    "venue": "Base Sepolia",
+    "shock": {
+      "sell": "pETH",
+      "amount": "5.0000",
+      "tx": "0xe04d656ff5973d283820e4232debd0e1d9640c6c8c4336f66254ee99805a612e",
+      "block": 67415814,
+      "timestamp": 1796405031,
+      "msToReceipt": 1822
+    },
+    "epoch": 1,
+    "milestones": {
+      "lasna: GapDetected": {
+        "wallMs": 3045,
+        "blockTs": 1796405030,
+        "block": 9949605,
+        "tx": "0xbc3c76524b9778177982637f27c20c76fa0515ac922e60623937b8253006a707",
+        "epoch": 1,
+        "gapBps": 1023
+      },
+      "base: Rebalanced": {
+        "wallMs": 3716,
+        "blockTs": 1796405032,
+        "block": 67415818,
+        "tx": "0x93637361fb818c77fee9d5c714837d96ececbeace36d46abc7dc15a878d7babf",
+        "onChainLatency": 1
+      },
+      "unichain: Rebalanced": {
+        "wallMs": 6053,
+        "blockTs": 1796405033,
+        "block": 69552605,
+        "tx": "0x3c4c8229b5c7e9fa1ed5517a58fb089e357250da15a2517d5ea5a025952a39b9",
+        "onChainLatency": 2
+      },
+      "lasna: LoopClosed": {
+        "wallMs": 7707,
+        "blockTs": 1796405032,
+        "block": 9949607,
+        "tx": "0xc9ef737db62c2837570fed5cf65fe9f34c6fde9c294cf156eabcc878153f1b32",
+        "fullyExecuted": true
+      }
+    },
+    "chainSeconds": {
+      "toReact": -1,
+      "toLastCallback": 2,
+      "toLoopClosed": 1
+    },
+    "wallMs": {
+      "toReact": 3045,
+      "toLastCallback": 6053,
+      "toLoopClosed": 7707
+    },
+    "pricesAfter": {
+      "A": "2,860.95",
+      "B": "2,860.54"
+    }
+  },
+  {
+    "at": "2026-12-04T17:24:50.920Z",
+    "venue": "Base Sepolia",
+    "shock": {
+      "sell": "pUSD",
+      "amount": "15,000.0000",
+      "tx": "0x5d0e1a5ec857a29a02d50c3c9ea0c15047ed60e434ab82aaf215e4fe3be4d465",
+      "block": 67417268,
+      "timestamp": 1796405322,
+      "msToReceipt": 1855
+    },
+    "epoch": 3,
+    "milestones": {
+      "lasna: GapDetected": {
+        "wallMs": 6292,
+        "blockTs": 1796405321,
+        "block": 9949871,
+        "tx": "0xb56f1fc7d5e490cd060755e2b2832fb6dae6753f42d62d0a56b9fcfab6541a9e",
+        "epoch": 3,
+        "gapBps": 1014
+      },
+      "lasna: LoopClosed": {
+        "wallMs": 6677,
+        "blockTs": 1796405323,
+        "block": 9949873,
+        "tx": "0xa42b0139af72cc8a1f8e6e2f37c04e0e65065f81f9d92a015beece358152ad7c",
+        "fullyExecuted": true
+      },
+      "base: Rebalanced": {
+        "wallMs": 7423,
+        "blockTs": 1796405323,
+        "block": 67417271,
+        "tx": "0xfdb719bffce36fad0dd14187de3a1d7ea986879441cb815fe0aabd58da19d1a9",
+        "onChainLatency": 1
+      },
+      "unichain: Rebalanced": {
+        "wallMs": 9816,
+        "blockTs": 1796405324,
+        "block": 69552896,
+        "tx": "0x23bb6e17b611104760a3eea1ba0ca336a218803448c0f7e59f5c22addc06947f",
+        "onChainLatency": 2
+      }
+    },
+    "chainSeconds": {
+      "toReact": -1,
+      "toLastCallback": 2,
+      "toLoopClosed": 1
+    },
+    "wallMs": {
+      "toReact": 6292,
+      "toLastCallback": 9816,
+      "toLoopClosed": 6677
+    },
+    "pricesAfter": {
+      "A": "3,217.22",
+      "B": "3,217.68"
+    }
+  },
+  {
+    "at": "2026-12-04T17:25:39.651Z",
+    "venue": "Unichain Sepolia",
+    "shock": {
+      "sell": "pETH",
+      "amount": "5.0000",
+      "tx": "0x8fb2a4c2c1b4279a2c80b482d6de4f06e618259ffa56401e68cd039a2b556a77",
+      "block": 69552944,
+      "timestamp": 1796405372,
+      "msToReceipt": 1274
+    },
+    "epoch": 4,
+    "milestones": {
+      "lasna: GapDetected": {
+        "wallMs": 9035,
+        "blockTs": 1796405371,
+        "block": 9949919,
+        "tx": "0x179761ad76c4a6fc871312e74210dd591c7c2398046fa5e2fe8b11ebcba9d85e",
+        "epoch": 4,
+        "gapBps": 1059
+      },
+      "lasna: LoopClosed": {
+        "wallMs": 13181,
+        "blockTs": 1796405373,
+        "block": 9949921,
+        "tx": "0x75b50421cc47807729692d5f4d84281fff66e18a1479a04b29dda251eeefb88d",
+        "fullyExecuted": true
+      },
+      "base: Rebalanced": {
+        "wallMs": 14105,
+        "blockTs": 1796405373,
+        "block": 67417522,
+        "tx": "0xcad7473ab359bdf8e0e330acf020d75d5394fdf330de90c1d5c13589f4e386b9",
+        "onChainLatency": 1
+      },
+      "unichain: Rebalanced": {
+        "wallMs": 16458,
+        "blockTs": 1796405374,
+        "block": 69552946,
+        "tx": "0xb936516b6f020aaa7790e4329432d41066278d0d5d4691df1856eb43c28cdb5e",
+        "onChainLatency": 2
+      }
+    },
+    "chainSeconds": {
+      "toReact": -1,
+      "toLastCallback": 2,
+      "toLoopClosed": 1
+    },
+    "wallMs": {
+      "toReact": 9035,
+      "toLastCallback": 16458,
+      "toLoopClosed": 13181
+    },
+    "pricesAfter": {
+      "A": "3,062.95",
+      "B": "3,063.41"
+    }
+  },
+  {
+    "at": "2026-12-04T17:26:29.287Z",
+    "venue": "Base Sepolia",
+    "shock": {
+      "sell": "pETH",
+      "amount": "5.0000",
+      "tx": "0x0afba88b05099003b16e83fc36daeffc004465b8ccee72f0b5c717eeacb32cad",
+      "block": 67417760,
+      "timestamp": 1796405420,
+      "msToReceipt": 1785
+    },
+    "epoch": 5,
+    "milestones": {
+      "lasna: GapDetected": {
+        "wallMs": 875,
+        "blockTs": 1796405419,
+        "block": 9949964,
+        "tx": "0xd4bb6f87bb997fe233418705569509acf2c3d65009b63dc94e36994aa10ce088",
+        "epoch": 5,
+        "gapBps": 1035
+      },
+      "base: Rebalanced": {
+        "wallMs": 1584,
+        "blockTs": 1796405421,
+        "block": 67417764,
+        "tx": "0xcc2b53059c2aa1e0fdd381a4ba3f32340b8dd8a13aa309f3342149b14113d2e0",
+        "onChainLatency": 1
+      },
+      "unichain: Rebalanced": {
+        "wallMs": 4025,
+        "blockTs": 1796405422,
+        "block": 69552994,
+        "tx": "0x88ad7730c0c82754f63567a9e73a85edc646e947d9fbf8915e95b1fc09943efe",
+        "onChainLatency": 2
+      },
+      "lasna: LoopClosed": {
+        "wallMs": 5746,
+        "blockTs": 1796405422,
+        "block": 9949966,
+        "tx": "0xb9f522b75aeceb92bb94af0d6110c353d23d1bbf7194452db34d034860cef437",
+        "fullyExecuted": true
+      }
+    },
+    "chainSeconds": {
+      "toReact": -1,
+      "toLastCallback": 2,
+      "toLoopClosed": 2
+    },
+    "wallMs": {
+      "toReact": 875,
+      "toLastCallback": 4025,
+      "toLoopClosed": 5746
+    },
+    "pricesAfter": {
+      "A": "2,919.88",
+      "B": "2,919.45"
+    }
+  },
+  {
+    "at": "2026-12-04T17:28:25.166Z",
+    "venue": "Unichain Sepolia",
+    "shock": {
+      "sell": "pUSD",
+      "amount": "20,000.0000",
+      "tx": "0xb9bd230aedabb7665be7bfa2636218447d96608efba2a6bbdfdff68e74c1716e",
+      "block": 69553109,
+      "timestamp": 1796405537,
+      "msToReceipt": 2626
+    },
+    "epoch": 6,
+    "milestones": {
+      "lasna: GapDetected": {
+        "wallMs": 19417,
+        "blockTs": 1796405537,
+        "block": 9950073,
+        "tx": "0x74bc89eefb769a7923263251561642ef4b772eb0aaadd6900c3f472c9775b03e",
+        "epoch": 6,
+        "gapBps": 1392
+      },
+      "lasna: LoopClosed": {
+        "wallMs": 19725,
+        "blockTs": 1796405538,
+        "block": 9950074,
+        "tx": "0x492cdf167c51c38ddae277f45bee1781e75081ccfec91a155c752bd7b8de3d24",
+        "fullyExecuted": true
+      },
+      "base: Rebalanced": {
+        "wallMs": 20545,
+        "blockTs": 1796405538,
+        "block": 67418350,
+        "tx": "0x6568d1cba608d1beacde2a216c0630c7ebc00598745ea6bc9690745ef9f52953",
+        "onChainLatency": 1
+      },
+      "unichain: Rebalanced": {
+        "wallMs": 22947,
+        "blockTs": 1796405539,
+        "block": 69553111,
+        "tx": "0x0340e9308a8d1f3ff62af283a0890d2aeb89ebaead18b3028adcb326abc162f9",
+        "onChainLatency": 2
+      }
+    },
+    "chainSeconds": {
+      "toReact": 0,
+      "toLastCallback": 2,
+      "toLoopClosed": 1
+    },
+    "wallMs": {
+      "toReact": 19417,
+      "toLastCallback": 22947,
+      "toLoopClosed": 19725
+    },
+    "pricesAfter": {
+      "A": "3,123.55",
+      "B": "3,122.95"
+    }
+  },
+  {
+    "at": "2026-12-04T17:29:23.203Z",
+    "venue": "Base Sepolia",
+    "shock": {
+      "sell": "pUSD",
+      "amount": "15,000.0000",
+      "tx": "0xe065adc413f6cc38d89550d4dd592725c5d68f1729fef0de5efab701fda5a992",
+      "block": 67418629,
+      "timestamp": 1796405594,
+      "msToReceipt": 1962
+    },
+    "epoch": 7,
+    "milestones": {
+      "lasna: GapDetected": {
+        "wallMs": 794,
+        "blockTs": 1796405593,
+        "block": 9950126,
+        "tx": "0x62a3531b7b009278f9ce2b322f1f2aa3743394bf60931fe9f48b9d0f08502168",
+        "epoch": 7,
+        "gapBps": 1004
+      },
+      "base: Rebalanced": {
+        "wallMs": 1464,
+        "blockTs": 1796405595,
+        "block": 67418632,
+        "tx": "0x0143ab37b7dfa590ad6ef082f287d486ecbf9191428c9aad8a3c2f1d8800dfcf",
+        "onChainLatency": 1
+      },
+      "lasna: LoopClosed": {
+        "wallMs": 31729,
+        "blockTs": 1796405595,
+        "block": 9950128,
+        "tx": "0x194af2ba9b32074fae1a7a798b25ad08c29afbd9ac68f52e5d8642418dd9b684",
+        "fullyExecuted": true
+      },
+      "unichain: Rebalanced": {
+        "wallMs": 35105,
+        "blockTs": 1796405596,
+        "block": 69553168,
+        "tx": "0xc7bf0c4038bebf7dbaff0e07ac1af0591823d8678b595e81ba06e28d9d9c2c0d",
+        "onChainLatency": 2
+      }
+    },
+    "chainSeconds": {
+      "toReact": -1,
+      "toLastCallback": 2,
+      "toLoopClosed": 1
+    },
+    "wallMs": {
+      "toReact": 794,
+      "toLastCallback": 35105,
+      "toLoopClosed": 31729
+    },
+    "pricesAfter": {
+      "A": "3,279.51",
+      "B": "3,279.98"
+    }
+  }
+]

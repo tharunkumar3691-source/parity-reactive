@@ -11,6 +11,8 @@ Parity keeps one market (pETH/pUSD) at the same price on **Base Sepolia** and **
 
 Every hop is timestamped, so the time from the origin event to the callback is **measured, not claimed**.
 
+**Live on testnet:** 7 of 7 rebalance loops closed, with 0 expired and 0 skipped legs. The median from a swap to the corrective callback trade on the same chain is **1 s**. The median Lasna round trip (gap detected → both chains traded → both acks back) is **2 s**. Contract addresses, a fully linked loop, and every run are in [docs/SUBMISSION.md](docs/SUBMISSION.md#live-deployment).
+
 ```
  Base Sepolia                      Reactive Lasna                       Unichain Sepolia
  ┌──────────────┐  PriceUpdate   ┌──────────────────────┐  PriceUpdate  ┌──────────────┐
@@ -96,6 +98,7 @@ Add `-KeepRunning` to keep the chains and relay up afterwards, so you can open t
    - **lREACT on Lasna**: send Sepolia ETH to the Reactive faucet. On Base Sepolia that's `0x2afaFD298b23b62760711756088F75B7409f5967` (1 ETH → 100 lREACT, max 5 ETH per transaction). 0.04 ETH gives 4 lREACT, enough for the 2 lREACT the reactive contract is funded with plus gas. The faucet credits the *sender*, so `npm run get-lreact -- 0.04` sends it from the `.env` wallet for you.
 
    Then run `npm run preflight`, which checks all three balances.
+   **Or do steps 3–4 hands-free:** `npm run autopilot` waits for funds to arrive. It routes Sepolia ETH into lREACT and bridges it to Base and Unichain, deploys, runs five probes, and writes `docs/SUBMISSION.md`.
 3. Deploy all eight stages: venue A, venue B, reactive, executor A, executor B, wiring, then a price sync on each pool.
 
    The sync stages exist because Reactive only delivers events emitted *after* a subscription exists. The pools are seeded before the reactive contract is deployed, so `ParityPool.sync()` re-publishes both starting prices. Without that, the first shock would be ignored, because the contract won't act until it knows both prices.
@@ -150,3 +153,4 @@ docs/       submission notes and demo-video script
 - **Demo market, not real liquidity.** The pools are this project's own constant-product pools with demo tokens. Pointing the executors at Uniswap pools would only change `ParityExecutor` and the event the reactive contract subscribes to.
 - **Inventory drifts.** Each arbitrage moves inventory from one chain to the other. Moving it back across chains is out of scope; the per-leg caps and the `Skipped(InsufficientInventory)` path keep it safe meanwhile.
 - **On-chain latency resolution is 1 second**, because that's what `block.timestamp` gives. The probe's wall-clock figure adds millisecond resolution, and it's an upper bound.
+- **Chains' clocks are not synchronised.** On testnet, Lasna's block timestamps run a second or so behind Base Sepolia's, so a cross-chain chain-time difference can read 0 s or even −1 s. The headline numbers in `docs/SUBMISSION.md` therefore use the probe's single wall clock.

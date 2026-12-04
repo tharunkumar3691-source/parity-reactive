@@ -11,6 +11,10 @@ const dep = loadDeployments();
 const runsPath = join(DEPLOYMENTS, "latency-runs.json");
 const runs = existsSync(runsPath) ? JSON.parse(readFileSync(runsPath, "utf8")) : [];
 const closed = runs.filter((r) => r.chainSeconds?.toLoopClosed != null);
+// LoopClosed can only happen after both callbacks executed, so "callbacks seen" is bounded by "loop closed seen".
+// The probe can see a slow chain's callback late (RPC lag), which would otherwise show callbacks after the close.
+const cbBound = (r) => (r.wallMs.toLastCallback == null ? null
+  : r.wallMs.toLoopClosed == null ? r.wallMs.toLastCallback : Math.min(r.wallMs.toLastCallback, r.wallMs.toLoopClosed));
 
 const LX = lasna.blockExplorers.default.url;
 const ex = { A: VENUES.A.explorer, B: VENUES.B.explorer, lasna: LX };
@@ -37,14 +41,15 @@ for (const k of ["A", "B"]) {
 }
 out.push("");
 
-const best = closed.at(-1);
+// Showcase the run the probe saw close fastest: its RPC reads were least delayed, so the table is easiest to follow.
+const best = [...closed].sort((a, b) => a.wallMs.toLoopClosed - b.wallMs.toLoopClosed)[0];
 if (best) {
   const m = best.milestones;
   const origin = best.venue === VENUES.A.label ? "A" : "B";
   out.push(`### One full loop (epoch ${best.epoch}, ${best.shock.amount} ${best.shock.sell} sold on ${best.venue})`, "");
-  out.push("| Step | Chain | Tx | Chain time after origin |", "|---|---|---|---|");
-  out.push(`| Origin swap → \`PriceUpdate\` | ${best.venue} | ${tx(origin, best.shock.tx)} | 0 s |`);
-  const row = (label, chain, k, key) => m[key] && out.push(`| ${label} | ${chain} | ${tx(k, m[key].tx)} | ${m[key].blockTs - best.shock.timestamp} s |`);
+  out.push("| Step | Chain | Tx | Seen after origin (wall clock) |", "|---|---|---|---|");
+  out.push(`| Origin swap → \`PriceUpdate\` | ${best.venue} | ${tx(origin, best.shock.tx)} | 0 ms |`);
+  const row = (label, chain, k, key) => m[key] && out.push(`| ${label} | ${chain} | ${tx(k, m[key].tx)} | ${ms(m[key].wallMs)} |`);
   row("`react()` → `GapDetected` + 2× `RebalanceRequested`", "Reactive Lasna", "lasna", "lasna: GapDetected");
   row("Callback → `Rebalanced`", VENUES.A.label, "A", "base: Rebalanced");
   row("Callback → `Skipped`", VENUES.A.label, "A", "base: Skipped");
@@ -54,17 +59,31 @@ if (best) {
   out.push("");
 }
 
+const med = (f) => median(closed.map(f));
+// Same-clock measurements (no cross-chain clock skew):
+const sameChainCb = (r) => {
+  const leg = r.milestones[r.venue === VENUES.A.label ? "base: Rebalanced" : "unichain: Rebalanced"];
+  return leg ? leg.blockTs - r.shock.timestamp : null;
+};
+const lasnaRound = (r) => {
+  const g = r.milestones["lasna: GapDetected"], c = r.milestones["lasna: LoopClosed"];
+  return g && c ? c.blockTs - g.blockTs : null;
+};
 out.push(`### Measured latency (median of ${closed.length} closed loop${closed.length === 1 ? "" : "s"}, ${runs.length} probe run${runs.length === 1 ? "" : "s"})`, "");
-out.push("| Measurement | Median |", "|---|---|");
-out.push(`| Origin block → Lasna \`react()\` block (chain time) | ${s(median(closed.map((r) => r.chainSeconds.toReact)))} |`);
-out.push(`| Origin block → both callbacks executed (chain time) | ${s(median(closed.map((r) => r.chainSeconds.toLastCallback)))} |`);
-out.push(`| Origin block → \`LoopClosed\` (chain time) | ${s(median(closed.map((r) => r.chainSeconds.toLoopClosed)))} |`);
-out.push(`| Origin receipt seen → both callbacks seen (wall clock, upper bound) | ${ms(median(closed.map((r) => r.wallMs.toLastCallback)))} |`);
+out.push("| Measurement | Clock | Median |", "|---|---|---|");
+out.push(`| Origin swap → callback trade executed **on the same chain** (Base→Base, Unichain→Unichain), i.e. origin event → Lasna \`react()\` → callback delivered | one chain's block timestamps | **${s(med(sameChainCb))}** |`);
+out.push(`| Lasna detects the gap → both callbacks executed on both chains → both acks back on Lasna (\`LoopClosed\`) | Lasna's block timestamps | **${s(med(lasnaRound))}** |`);
+out.push(`| Origin swap → both callbacks executed (cross-chain) | block timestamps of 2–3 chains | ${s(med((r) => r.chainSeconds.toLastCallback))} |`);
+out.push(`| Origin swap → \`LoopClosed\` on Lasna (cross-chain) | block timestamps of 2 chains | ${s(med((r) => r.chainSeconds.toLoopClosed))} |`);
+out.push(`| Probe sees: \`GapDetected\` / both callbacks / \`LoopClosed\` | probe's wall clock (upper bound) | ${ms(med((r) => r.wallMs.toReact))} / ${ms(med(cbBound))} / ${ms(med((r) => r.wallMs.toLoopClosed))} |`);
 out.push("");
+out.push("How to read this. Block timestamps have 1-second resolution, and different chains' clocks are not synchronised: on testnet, Lasna's block time sits a second or so behind Base Sepolia's. That's why the first two rows each use a single chain's clock. The cross-chain rows can be off by a second either way, and a single run can even read −1 s.", "");
+out.push("The wall-clock row comes from `scripts/probe.mjs`, which polls public RPCs every 250 ms and records when it first sees each event. It's an upper bound dominated by RPC lag. A slow RPC can report a callback after Lasna's `LoopClosed`, which is impossible because the close requires both acks, so the callbacks figure is capped at the `LoopClosed` time.", "");
 if (runs.length) {
-  out.push("<details><summary>All probe runs</summary>", "", "| When (UTC) | Shock | Epoch | React | Callbacks | Closed |", "|---|---|---|---|---|---|");
+  out.push("<details><summary>All probe runs</summary>", "",
+    "| When (UTC) | Shock | Epoch | Same-chain callback | Lasna round trip | Wall clock: react / callbacks / closed |", "|---|---|---|---|---|---|");
   for (const r of runs) {
-    out.push(`| ${r.at.slice(0, 19).replace("T", " ")} | ${r.shock.amount} ${r.shock.sell} on ${r.venue} | ${r.epoch ?? "–"} | ${s(r.chainSeconds.toReact)} | ${s(r.chainSeconds.toLastCallback)} | ${s(r.chainSeconds.toLoopClosed)} |`);
+    out.push(`| ${r.at.slice(0, 19).replace("T", " ")} | ${r.shock.amount} ${r.shock.sell} on ${r.venue} | ${r.epoch ?? "–"} | ${s(sameChainCb(r))} | ${s(lasnaRound(r))} | ${ms(r.wallMs.toReact)} / ${ms(cbBound(r))} / ${ms(r.wallMs.toLoopClosed)} |`);
   }
   out.push("", "</details>", "");
 }

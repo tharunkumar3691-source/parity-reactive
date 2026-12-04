@@ -43,8 +43,10 @@
         <h2>Loop timeline</h2>
         <div class="legend" id="stage-legend"></div>
       </div>
-      <p class="hint">Seconds after the origin swap's block, read from each chain's block timestamps (1-second
-        resolution). Steps: Lasna <code>react()</code> → callbacks land on both chains → Lasna sees both acks.</p>
+      <p class="hint">Each epoch is one rebalance. Times come from block timestamps (1-second resolution), and each
+        figure uses a single chain's clock, because different chains' clocks aren't synchronised. <b>Swap → callback</b>
+        is on the triggering chain: its swap, then Lasna's <code>react()</code>, then the callback trade on that same
+        chain. <b>Lasna round trip</b> is on Lasna's clock: the gap detected, both chains trade, and both acks come back.</p>
       <div id="loops"></div>
     </section>
 

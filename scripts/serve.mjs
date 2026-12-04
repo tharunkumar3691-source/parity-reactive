@@ -10,7 +10,10 @@ import { parseAbi, parseEventLogs } from "viem";
 import { DEPLOYMENTS, ROOT, VENUES, clients, executorAbi, lasna, loadDeployments, poolAbi, reactiveAbi, tokenAbi } from "./lib/config.mjs";
 
 const PORT = Number(process.env.PORT || 8787);
-const CHUNK = BigInt(process.env.LOG_CHUNK || 5000);
+// Public testnet RPCs cap eth_getLogs ranges (Base Sepolia: 200 blocks, Unichain Sepolia: 1000). Start at a size
+// each chain accepts and halve on any error, so a stricter custom RPC still works. LOG_CHUNK overrides all three.
+const CHUNK0 = { lasna: 1000n, A: 200n, B: 1000n };
+if (process.env.LOG_CHUNK) for (const k of Object.keys(CHUNK0)) CHUNK0[k] = BigInt(process.env.LOG_CHUNK);
 const dep = loadDeployments();
 const { lasnaClient, venues } = clients();
 const rc = dep.reactive.reactive;
@@ -31,11 +34,20 @@ async function tsOf(client, key, n) {
 
 async function sync(key) {
   const s = idx[key];
+  s.chunk ??= CHUNK0[key];
   const latest = await s.client.getBlockNumber();
   while (s.cursor < latest) {
     const from = s.cursor + 1n;
-    const to = from + CHUNK - 1n < latest ? from + CHUNK - 1n : latest;
-    const logs = parseEventLogs({ abi: s.abi, logs: await s.client.getLogs({ address: s.address, fromBlock: from, toBlock: to }) });
+    const to = from + s.chunk - 1n < latest ? from + s.chunk - 1n : latest;
+    let raw;
+    try {
+      raw = await s.client.getLogs({ address: s.address, fromBlock: from, toBlock: to });
+    } catch (e) {
+      if (s.chunk <= 10n) throw e;
+      s.chunk /= 2n; // range too large for this RPC (or a transient error): retry the same window smaller
+      continue;
+    }
+    const logs = parseEventLogs({ abi: s.abi, logs: raw });
     for (const l of logs) {
       // Lasna block time matters for GapDetected / LoopClosed; PriceObserved carries its own origin timestamp.
       const needTs = key !== "lasna" || l.eventName !== "PriceObserved";
