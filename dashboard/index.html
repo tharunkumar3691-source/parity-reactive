@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parity · Reactive latency dashboard</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="viz-root">
+    <header class="top">
+      <div>
+        <h1>Parity</h1>
+        <p class="sub">Keeps one market at the same price on Base Sepolia and Unichain Sepolia. A Reactive contract on Lasna
+          watches both pools and moves both back together, and every hop is timed.</p>
+      </div>
+      <div class="top-right">
+        <div id="status" class="pill" role="status">connecting…</div>
+        <button id="theme" class="ghost" type="button" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </header>
+
+    <section class="tiles" id="tiles" aria-label="Key figures"></section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Price on each chain</h2>
+        <div class="legend" id="price-legend"></div>
+      </div>
+      <p class="hint">pUSD per pETH, as each <code>PriceUpdate</code> reached the Reactive contract. Dashed ticks mark
+        the moments it detected a gap and fired callbacks.</p>
+      <div class="chart-wrap" id="price-chart"></div>
+      <details class="table-view"><summary>Table view</summary><div id="price-table"></div></details>
+    </section>
+
+    <section class="grid2">
+      <div class="card" id="venue-A"></div>
+      <div class="card" id="venue-B"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Loop timeline</h2>
+        <div class="legend" id="stage-legend"></div>
+      </div>
+      <p class="hint">Seconds after the origin swap's block, read from each chain's block timestamps (1-second
+        resolution). Steps: Lasna <code>react()</code> → callbacks land on both chains → Lasna sees both acks.</p>
+      <div id="loops"></div>
+    </section>
+
+    <section class="card">
+      <h2>Probe runs (wall clock)</h2>
+      <p class="hint">From <code>npm run probe</code>: milliseconds from seeing the origin receipt until each step was
+        first seen over RPC. This is an upper bound, because it includes the polling interval and RPC lag.</p>
+      <div id="runs"></div>
+    </section>
+
+    <footer class="foot" id="foot"></footer>
+    <!-- inside .viz-root so it inherits the palette variables (series swatches, theme colours) -->
+    <div id="tooltip" class="tooltip" hidden></div>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

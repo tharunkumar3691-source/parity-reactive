@@ -1,0 +1,27 @@
+{
+  "name": "parity-reactive",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Parity: cross-chain price-parity keeper on Reactive Network (Omni) with full-loop latency telemetry",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "forge test",
+    "new-wallet": "node scripts/new-wallet.mjs",
+    "preflight": "node scripts/preflight.mjs",
+    "get-lreact": "node scripts/get-lreact.mjs",
+    "autopilot": "powershell -ExecutionPolicy Bypass -File scripts/autopilot.ps1",
+    "report": "node scripts/fill-submission.mjs",
+    "deploy": "powershell -ExecutionPolicy Bypass -File scripts/deploy.ps1",
+    "status": "node scripts/status.mjs",
+    "shock": "node scripts/probe.mjs --no-wait",
+    "probe": "node scripts/probe.mjs",
+    "dashboard": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "viem": "^2.40.0"
+  }
+}
