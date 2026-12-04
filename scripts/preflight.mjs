@@ -26,9 +26,9 @@ const execFund = BigInt(process.env.EXECUTOR_GAS_FUND || 10n ** 16n);
 
 // minimum = what the deploy sends to contracts + headroom for deployment gas and the probes
 const checks = [
-  { name: VENUES.A.label, chain: VENUES.A.chain, rpc: VENUES.A.rpc, min: execFund + 2n * 10n ** 16n, unit: "ETH", faucet: "any Base Sepolia faucet, or bridge Sepolia ETH" },
-  { name: VENUES.B.label, chain: VENUES.B.chain, rpc: VENUES.B.rpc, min: execFund + 2n * 10n ** 16n, unit: "ETH", faucet: "any Unichain Sepolia faucet, or bridge Sepolia ETH" },
-  { name: lasna.name, chain: lasna, rpc: lasna.rpcUrls.default.http[0], min: reactiveFund + 10n ** 18n, unit: "lREACT", faucet: "fund Base Sepolia first, then: npm run get-lreact -- 0.04  (sends 0.04 ETH from this wallet to Reactive's faucet → 4 lREACT)" },
+  { name: VENUES.A.label, chain: VENUES.A.chain, rpc: VENUES.A.rpc, min: execFund + 5n * 10n ** 15n, unit: "ETH", faucet: "any Base Sepolia faucet, or bridge Sepolia ETH" },
+  { name: VENUES.B.label, chain: VENUES.B.chain, rpc: VENUES.B.rpc, min: execFund + 5n * 10n ** 15n, unit: "ETH", faucet: "any Unichain Sepolia faucet, or bridge Sepolia ETH" },
+  { name: lasna.name, chain: lasna, rpc: lasna.rpcUrls.default.http[0], min: reactiveFund + 6n * 10n ** 17n, unit: "lREACT", faucet: "fund Base Sepolia first, then: npm run get-lreact -- 0.04  (sends 0.04 ETH from this wallet to Reactive's faucet → 4 lREACT)" },
 ];
 
 console.log(`Deployer address: ${address}\n`);

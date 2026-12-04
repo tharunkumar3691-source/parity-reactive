@@ -37,7 +37,7 @@ const chains = {
 const me = chains.sepolia.w.account.address;
 const lastAction = {};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const log = (s) => console.log(`[${new Date().toISOString().slice(11, 19)}] ${s}`);
+const log = (s) => console.log(`[${new Date().toLocaleTimeString("en-GB", { hour12: false })}] ${s}`);
 const eth = (v) => Number(formatEther(v)).toFixed(4);
 const lreactFor = (missing) => { // ETH to send to a faucet for `missing` lREACT, rounded up to 0.01, at least 0.01
   const wei = (missing + 99n) / 100n;
@@ -70,10 +70,12 @@ log(`Deployer ${me}. Waiting for test ETH on Sepolia, Base Sepolia or Unichain S
 log(`Targets: Base ≥ ${eth(NEED.A)} ETH, Unichain ≥ ${eth(NEED.B)} ETH, Lasna ≥ ${eth(NEED.lasna)} lREACT`);
 const deadline = Date.now() + hours * 3600_000;
 let last = "";
+let lastLogged = 0;
 while (Date.now() < deadline) {
   const b = await balances();
   const line = `balances: Sepolia ${b.S == null ? "?" : eth(b.S)} | Base ${b.A == null ? "?" : eth(b.A)} | Unichain ${b.B == null ? "?" : eth(b.B)} | Lasna ${b.L == null ? "?" : eth(b.L)} lREACT`;
-  if (line !== last) { log(line); last = line; }
+  // Log on change, and at least every 10 minutes so a stalled watcher is easy to tell from a waiting one.
+  if (line !== last || Date.now() - lastLogged > 600_000) { log(line); last = line; lastLogged = Date.now(); }
   if (b.A >= NEED.A && b.B >= NEED.B && b.L >= NEED.lasna) {
     log("✓ funded on all three chains");
     process.exit(0);
