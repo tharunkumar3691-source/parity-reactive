@@ -10,7 +10,7 @@ A Reactive contract on Lasna keeps the same market at the same price on Base Sep
 
 | Field | Value |
 |---|---|
-| Repository | _public GitHub URL_ |
+| Repository | https://github.com/tharunkumar3691-source/parity-reactive |
 | Demo video (< 3 min) | _YouTube / Loom URL_ (see [demo-script.md](demo-script.md)) |
 | Contract addresses | the **Deployed contracts** table below |
 | Transaction hashes for the full loop | the **One full loop** table below |
