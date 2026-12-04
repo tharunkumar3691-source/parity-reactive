@@ -576,5 +576,40 @@
     blip: SAFE.map((_, i) => 122.4 + i * 0.75).concat([17.9, 19.8, 21.7]),
     keys: [[88.6, 101.5], [143.6, 149.3]],
   };
-  window.PARITY = { W, H, DUR, draw, CUES };
+  // YouTube / DoraHacks thumbnail (drawn at 1920x1080, export scaled to 1280x720)
+  function thumbnail(c) {
+    ctx = c; ctx.save();
+    background(3.3);
+    // big faint logo rings behind the right side
+    ctx.save(); ctx.globalAlpha = 0.16; ctx.lineWidth = 36; [[C.base, -140], [C.uni, 140]].forEach(([col, dx]) => { ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 30; ctx.beginPath(); ctx.arc(1420 + dx, 540, 330, 0, 7); ctx.stroke(); }); ctx.restore();
+    // left: headline
+    pill('REACTIVE NETWORK  ·  EVERY SECOND COUNTS', 110, 170, C.rx, { size: 26, align: 'left' });
+    txt('Price gap hit?', 110, 300, { size: 92, weight: 800, align: 'left', color: '#ffffff' });
+    txt('Corrective trade in', 110, 405, { size: 92, weight: 800, align: 'left', color: '#ffffff' });
+    txt('1 SECOND', 104, 560, { size: 190, weight: 900, align: 'left', color: C.ok, glow: 50 });
+    txt('Full loop closed in 2 s  ·  No bot  ·  No hot key', 112, 680, { size: 38, weight: 600, align: 'left', color: C.dim });
+    // brand
+    logo(170, 880, 52, 1, 1);
+    txt('PARITY', 290, 882, { size: 78, weight: 800, align: 'left', ls: 18, color: '#ffffff', glow: 18 });
+    // right: before / after cards
+    const cx = 1470;
+    card(cx, 330, 640, 270, { stroke: hexA(C.warn, 0.8), glow: hexA(C.warn, 0.45) });
+    txt('BEFORE', cx, 232, { size: 26, weight: 800, color: C.warn, ls: 6 });
+    txt('10.35%', cx, 320, { size: 120, weight: 900, fam: M, color: C.warn, glow: 26 });
+    txt('Base 2,775  ≠  Unichain 3,063', cx, 412, { size: 30, weight: 700, color: C.text });
+    // arrow
+    ctx.save(); ctx.strokeStyle = C.rx2; ctx.fillStyle = C.rx2; ctx.lineWidth = 8; ctx.shadowColor = C.rx; ctx.shadowBlur = 24; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, 485); ctx.lineTo(cx, 570); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - 30, 560); ctx.lineTo(cx + 30, 560); ctx.lineTo(cx, 600); ctx.closePath(); ctx.fill(); ctx.restore();
+    txt('Reactive callbacks', cx + 50, 530, { size: 26, weight: 700, color: C.rx2, align: 'left' });
+    card(cx, 760, 640, 270, { stroke: hexA(C.ok, 0.85), glow: hexA(C.ok, 0.5) });
+    txt('AFTER', cx, 662, { size: 26, weight: 800, color: C.ok, ls: 6 });
+    txt('0.015%', cx, 750, { size: 120, weight: 900, fam: M, color: C.ok, glow: 26 });
+    txt('Base 2,919  =  Unichain 2,919', cx, 842, { size: 30, weight: 700, color: C.text });
+    txt('LIVE ON TESTNET  ·  7/7 LOOPS CLOSED', cx, 990, { size: 28, weight: 800, color: C.text, ls: 3 });
+    vignette();
+    ctx.restore();
+  }
+
+  window.PARITY = { W, H, DUR, draw, CUES, thumbnail };
 })();
