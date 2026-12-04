@@ -8,3 +8,5 @@ deployments-local/
 deployments/*.log
 .claude/
 lib/reactive-test-lib/
+video/out/
+video/frames/

@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Parity demo · preview</title>
+<style>
+  html,body{margin:0;background:#000;color:#ccd;font:14px "Segoe UI",sans-serif;height:100%}
+  #wrap{display:flex;flex-direction:column;height:100%}
+  canvas{flex:1;min-height:0;width:100%;object-fit:contain}
+  #bar{display:flex;gap:12px;align-items:center;padding:10px 14px;background:#0b0f1e}
+  input[type=range]{flex:1}
+  button{background:#1d2440;color:#fff;border:1px solid #3a4470;border-radius:6px;padding:6px 14px;cursor:pointer}
+</style></head>
+<body><div id="wrap">
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="bar"><button id="play">▶ Play</button><input id="seek" type="range" min="0" max="170" step="0.01" value="0"><span id="time">0:00.0</span></div>
+</div>
+<script src="scenes.js"></script>
+<script src="audio.js"></script>
+<script>
+  const c = document.getElementById('c'), ctx = c.getContext('2d');
+  const seek = document.getElementById('seek'), play = document.getElementById('play'), time = document.getElementById('time');
+  seek.max = PARITY.DUR;
+  let playing = false, startWall = 0, startT = 0, t = Number(new URLSearchParams(location.search).get('t') || 0);
+  let ac = null, buffer = null, src = null;
+  async function ensureAudio() {
+    if (buffer) return; ac = new AudioContext({ sampleRate: 48000 });
+    play.textContent = '… synthesising audio'; await new Promise(r => setTimeout(r, 30));
+    const [L, R] = PARITY_AUDIO.synth(48000, PARITY.DUR, PARITY.CUES);
+    buffer = ac.createBuffer(2, L.length, 48000); buffer.copyToChannel(L, 0); buffer.copyToChannel(R, 1);
+  }
+  async function start() { await ensureAudio(); src = ac.createBufferSource(); src.buffer = buffer; src.connect(ac.destination); src.start(0, t); startWall = ac.currentTime; startT = t; playing = true; play.textContent = '❚❚ Pause'; }
+  function stop() { if (src) { src.stop(); src = null; } playing = false; play.textContent = '▶ Play'; }
+  play.onclick = () => (playing ? stop() : start());
+  seek.oninput = () => { const was = playing; stop(); t = Number(seek.value); if (was) start(); };
+  function frame() {
+    if (playing) { t = startT + (ac.currentTime - startWall); if (t >= PARITY.DUR) { stop(); t = PARITY.DUR; } seek.value = t; }
+    PARITY.draw(ctx, t); time.textContent = `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+    requestAnimationFrame(frame);
+  }
+  document.fonts.ready.then(frame);
+</script>
+</body></html>
