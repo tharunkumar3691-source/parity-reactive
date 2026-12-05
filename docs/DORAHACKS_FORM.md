@@ -22,7 +22,15 @@ Autonomous cross-chain price-parity keeper: a Reactive contract on Lasna detects
 https://github.com/tharunkumar3691-source/parity-reactive
 ```
 
-**Demo video link** _(yours to add: YouTube or Loom, under 3 minutes)_
+**Demo video link**
+```
+https://www.youtube.com/watch?v=2q8eXn2gAs0
+```
+
+**Website link (live demo dashboard)**
+```
+https://tharunkumar3691-source.github.io/parity-reactive/
+```
 
 **Tags:** Reactive Network, DeFi, Cross-chain, Arbitrage, Solidity, Base, Unichain
 
@@ -31,6 +39,8 @@ https://github.com/tharunkumar3691-source/parity-reactive
 # Parity: event-driven cross-chain price parity on Reactive Network
 
 > **7 / 7 live loops closed on public testnets · 0 expired · 0 skipped · median 1 s swap → corrective callback · median 2 s full Lasna round trip**
+
+**Live demo dashboard:** https://tharunkumar3691-source.github.io/parity-reactive/ (real testnet data: all 7 loops, every transaction linked to the explorers) · **Demo video (2:50):** https://youtu.be/2q8eXn2gAs0
 
 ## The problem
 When the same asset trades on two L2s, every price divergence is a transient arbitrage window. Today it is closed by off-chain bots: processes that poll RPCs on both chains, keep a hot wallet on each, and race each other on latency. That design is operationally fragile (a process to keep alive), custodially risky (private keys on a server), and non-atomic in its view of the market (each leg is priced from a different, separately-fetched snapshot).
