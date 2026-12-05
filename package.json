@@ -19,7 +19,8 @@
     "status": "node scripts/status.mjs",
     "shock": "node scripts/probe.mjs --no-wait",
     "probe": "node scripts/probe.mjs",
-    "dashboard": "node scripts/serve.mjs"
+    "dashboard": "node scripts/serve.mjs",
+    "snapshot": "node scripts/snapshot.mjs"
   },
   "dependencies": {
     "viem": "^2.40.0"

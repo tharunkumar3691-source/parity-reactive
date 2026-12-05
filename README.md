@@ -2,6 +2,8 @@
 
 **Reactive Omni Buildathon · Track: _Every Second Counts_**
 
+**Live demo dashboard:** https://tharunkumar3691-source.github.io/parity-reactive/ (a snapshot of the real testnet data: all 7 loops, with explorer links for every transaction) · **Demo video:** https://youtu.be/2q8eXn2gAs0
+
 Parity keeps one market (pETH/pUSD) at the same price on **Base Sepolia** and **Unichain Sepolia**. You don't need to run a bot.
 
 - **Watch:** a reactive contract on **Reactive Lasna** subscribes to both pools.
@@ -120,6 +122,7 @@ Add `-KeepRunning` to keep the chains and relay up afterwards, so you can open t
 
    ```powershell
    npm run dashboard          # http://localhost:8787
+   npm run snapshot           # refresh dashboard/state.json, the data behind the hosted demo
    ```
 
 Callback proxies used (from the Reactive docs, testnet table): Base Sepolia `0x476F44b11F5C942c58f4c8E3d0300E5710743585`, Unichain Sepolia `0x775c9B990ADe401060B78D0e98684eEf8d2466C1`. The system contract on Lasna is `0x8888888888888888888888888888888888888888`.

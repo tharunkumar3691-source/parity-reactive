@@ -73,7 +73,7 @@ function renderTiles(state, loops) {
   const medRound = median(loops.map((l) => (l.closed ? l.closed.ts - l.gap.ts : null)));
   const medWall = median(state.runs.map((r) => r.wallMs?.toLoopClosed));
   const tiles = [
-    { label: "Price gap now", value: `${gapBps}<small>bps</small>`, note: `between ${A.label} and ${B.label}` },
+    { label: state.snapshot ? "Price gap at snapshot" : "Price gap now", value: `${gapBps}<small>bps</small>`, note: `between ${A.label} and ${B.label}` },
     { label: "Loops closed", value: `${state.live.reactive.closed}`, note: `${state.live.reactive.expired} expired · epoch ${state.live.reactive.epoch}` },
     { label: "Swap → callback trade (median)", value: medSame == null ? "–" : `${medSame}<small>s</small>`, note: "same chain's block timestamps: origin swap → Lasna → callback executed" },
     { label: "Lasna round trip (median)", value: medRound == null ? "–" : `${medRound}<small>s</small>`, note: "Lasna's clock: gap detected → both chains traded → both acks back" },
@@ -90,6 +90,7 @@ function renderTiles(state, loops) {
   else if (Number(r.cooldownUntil) > state.now) pill = status("warning", "Cooling down after a skipped leg");
   else if (r.debt && r.debt !== "0") pill = status("critical", "Reactive contract in debt");
   else pill = status("good", "Watching both chains");
+  if (state.snapshot) pill = status("idle", `Snapshot of on-chain data · ${new Date(state.now * 1000).toLocaleString()}`);
   $("status").innerHTML = pill;
 }
 
@@ -125,8 +126,14 @@ function renderPriceChart(state, loops) {
     if (k) pts[k].push({ t: Number(ev.args.originTimestamp), p: wad(ev.args.price), seq: Number(ev.args.seq) });
   }
   for (const k of ["A", "B"]) pts[k].sort((a, b) => a.t - b.t || a.seq - b.seq);
-  // extend both series to "now" with their live price
-  for (const k of ["A", "B"]) if (pts[k].length) pts[k].push({ t: state.now, p: wad(state.live.venues[k].price), live: true });
+  // extend both series to "now" with their live price. A static snapshot may be taken hours after the last loop,
+  // so there the series stop a little after the last observation instead of stretching the axis to the snapshot time.
+  let tEnd = state.now;
+  if (state.snapshot) {
+    const ts = [...pts.A, ...pts.B].map((x) => x.t);
+    if (ts.length) tEnd = Math.min(state.now, Math.max(...ts) + Math.max(60, Math.round((Math.max(...ts) - Math.min(...ts)) * 0.05)));
+  }
+  for (const k of ["A", "B"]) if (pts[k].length) pts[k].push({ t: tEnd, p: wad(state.live.venues[k].price), live: true });
 
   $("price-legend").innerHTML = ["A", "B"]
     .map((k) => `<span><span class="swatch" style="background:${SERIES[k]}"></span>${esc(state.live.venues[k].label)}</span>`)
@@ -299,10 +306,29 @@ let hoveringChart = false;
 $("price-chart").addEventListener("pointerenter", () => { hoveringChart = true; });
 $("price-chart").addEventListener("pointerleave", () => { hoveringChart = false; });
 
+// Served by scripts/serve.mjs, the page polls the live API. Hosted statically (GitHub Pages), there is no API,
+// so it loads the snapshot written by `npm run snapshot` once and stops polling.
+let snapshotMode = false;
+let timer = null;
+async function loadState() {
+  if (!snapshotMode) {
+    try {
+      const res = await fetch("api/state", { cache: "no-store" });
+      if (res.ok && (res.headers.get("content-type") || "").includes("json")) return await res.json();
+    } catch {
+      /* no API here: fall through to the snapshot */
+    }
+    snapshotMode = true;
+    clearInterval(timer);
+  }
+  const res = await fetch("state.json", { cache: "no-store" });
+  if (!res.ok) throw new Error(`no live API and no snapshot (HTTP ${res.status})`);
+  return res.json();
+}
+
 async function tick() {
   try {
-    const res = await fetch("/api/state");
-    const state = await res.json();
+    const state = await loadState();
     if (state.error) throw new Error(state.error);
     const loops = buildLoops(state);
     renderTiles(state, loops);
@@ -312,11 +338,13 @@ async function tick() {
     renderLoops(state, loops);
     renderRuns(state);
     $("foot").innerHTML = `Reactive contract <a href="${state.live.reactive.explorer}" target="_blank" rel="noopener">${state.live.reactive.address}</a>
-      · balance ${money(wad(state.live.reactive.balance), 4)} lREACT · updated ${new Date().toLocaleTimeString()}`;
+      · balance ${money(wad(state.live.reactive.balance), 4)} lREACT · ${state.snapshot
+        ? `snapshot taken ${new Date(state.now * 1000).toLocaleString()} · <a href="https://github.com/tharunkumar3691-source/parity-reactive" target="_blank" rel="noopener">run it live from the repo</a>`
+        : `updated ${new Date().toLocaleTimeString()}`}`;
   } catch (e) {
     $("status").innerHTML = status("critical", `Can't load state: ${e.message}`);
     $("status").title = e.message;
   }
 }
 tick();
-setInterval(tick, 4000);
+timer = setInterval(tick, 4000);
